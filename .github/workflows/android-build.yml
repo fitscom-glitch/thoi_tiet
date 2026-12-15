@@ -35,26 +35,13 @@ jobs:
       - name: Patch Gradle for release signing
         run: python3 tools/setup_signing.py
 
-      # Khoá ký cố định lấy từ GitHub Secrets => mọi bản build cùng chữ ký,
-      # cài đè lên bản cũ được mà không cần gỡ.
-      - name: Configure release keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      # Khoá ký CÁ NHÂN, cố ý không bí mật: chỉ để cài trên máy của mình.
+      # Giữ nguyên chuỗi này thì các bản build cài đè lên nhau được.
+      # KHÔNG dùng khoá này để phát hành cho người khác.
+      - name: Configure signing key
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-              echo "::warning::Không có secrets (PR) - build bằng khoá debug, KHÔNG dùng để cài đè."
-              exit 0
-            fi
-            echo "::error::Thiếu secret KEYSTORE_BASE64. Chạy tools/generate_keystore.sh và thêm 4 secrets."
-            exit 1
-          fi
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
-          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=%s\n' \
-            "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" \
+          echo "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" | base64 -d > android/app/release.jks
+          printf 'storePassword=android\nkeyPassword=android\nkeyAlias=weather\nstoreFile=%s\n' \
             "$GITHUB_WORKSPACE/android/app/release.jks" > android/key.properties
 
       - run: flutter pub get
