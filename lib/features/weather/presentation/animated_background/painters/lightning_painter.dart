@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Chớp sáng toàn màn hình theo chu kỳ 8 giây (hai lần nháy).

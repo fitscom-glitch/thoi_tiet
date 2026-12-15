@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Mây trôi (hoặc sương mù khi [fog] = true). Mỗi đám mây là cụm hình tròn
