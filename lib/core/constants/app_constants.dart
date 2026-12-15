@@ -4,7 +4,11 @@ class AppConstants {
   AppConstants._();
 
   /// Tên class AppWidgetProvider (Kotlin) trong android/.
-  static const widgetProvider = 'WeatherWidgetProvider';
+  static const widgetProviders = [
+    'WeatherWidgetSmall',
+    'WeatherWidgetProvider',
+    'WeatherWidgetLarge',
+  ];
   static const bgTaskName = 'weather_widget_refresh';
 
   static const defaultPlace = Place(

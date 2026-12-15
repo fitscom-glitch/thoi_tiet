@@ -26,9 +26,22 @@
             </intent-filter>
         </activity>
 
-        <!-- Widget màn hình chính: hiển thị đồng thời °C và °F -->
+        <!-- Widget màn hình chính: 3 cỡ -->
+        <receiver
+            android:name=".WeatherWidgetSmall"
+            android:label="@string/widget_small_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/weather_widget_small_info" />
+        </receiver>
+
         <receiver
             android:name=".WeatherWidgetProvider"
+            android:label="@string/widget_medium_name"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -36,6 +49,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/weather_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".WeatherWidgetLarge"
+            android:label="@string/widget_large_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/weather_widget_large_info" />
         </receiver>
 
         <meta-data

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_small_name">Thời tiết nhỏ</string>
+    <string name="widget_medium_name">Thời tiết vừa</string>
+    <string name="widget_large_name">Thời tiết lớn</string>
+    <string name="widget_small_desc">Nhiệt độ hiện tại</string>
+    <string name="widget_medium_desc">Hiện tại và dự báo theo giờ</string>
+    <string name="widget_large_desc">Chi tiết, theo giờ và 5 ngày</string>
+</resources>
