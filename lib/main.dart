@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,6 +13,7 @@ Future<void> main() async {
   await initializeDateFormatting('vi');
   final prefs = await SharedPreferences.getInstance();
   await BackgroundService.init();
+  await HomeWidget.registerInteractivityCallback(widgetInteractivityCallback);
 
   runApp(
     ProviderScope(

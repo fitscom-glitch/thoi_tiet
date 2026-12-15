@@ -3,6 +3,7 @@
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
 <TextView android:id="@+id/tv_city" android:layout_width="0dp" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:text="Thời tiết" android:textColor="#FFFFFFFF" android:textSize="14sp" android:layout_weight="1" android:textStyle="bold" />
 <TextView android:id="@+id/tv_updated" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:text="" android:textColor="#A6FFFFFF" android:textSize="11sp" />
+<ImageView android:id="@+id/btn_refresh" android:layout_width="28dp" android:layout_height="28dp" android:padding="6dp" android:src="@drawable/ic_w_refresh" android:contentDescription="Cập nhật" android:layout_marginEnd="-6dp" android:layout_marginTop="-6dp" android:layout_marginBottom="-6dp" />
 </LinearLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
 <ImageView android:id="@+id/iv_icon" android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_w_partly_day" android:contentDescription="@null" />

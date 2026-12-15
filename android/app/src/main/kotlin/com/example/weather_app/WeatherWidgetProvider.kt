@@ -3,9 +3,11 @@ package com.example.weather_app
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
+import es.antonborri.home_widget.HomeWidgetBackgroundIntent
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetProvider
 import org.json.JSONArray
@@ -41,6 +43,11 @@ open class WeatherWidgetProvider : HomeWidgetProvider() {
                 R.id.widget_root,
                 HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java)
             )
+            // Nút cập nhật ở góc: chạy hàm Dart nền, không mở app.
+            views.setOnClickPendingIntent(
+                R.id.btn_refresh,
+                HomeWidgetBackgroundIntent.getBroadcast(context, Uri.parse("weather://refresh"))
+            )
             appWidgetManager.updateAppWidget(id, views)
         }
     }
@@ -62,6 +69,10 @@ open class WeatherWidgetProvider : HomeWidgetProvider() {
         val views = RemoteViews(context.packageName, R.layout.widget_small)
         if (data == null) return views
         common(views, data)
+        // Đang cập nhật hoặc báo lỗi: thay tạm dòng mô tả.
+        data.optString("busy").takeIf { it.isNotEmpty() }?.let {
+            views.setTextViewText(R.id.tv_desc, it)
+        }
         views.setTextViewText(R.id.tv_hi, data.optString("hi"))
         views.setTextViewText(R.id.tv_lo, data.optString("lo"))
         return views
@@ -82,7 +93,10 @@ open class WeatherWidgetProvider : HomeWidgetProvider() {
         if (data == null) return views
 
         common(views, data)
-        views.setTextViewText(R.id.tv_updated, data.optString("updated"))
+        views.setTextViewText(
+            R.id.tv_updated,
+            data.optString("busy").ifEmpty { data.optString("updated") }
+        )
         views.setTextViewText(R.id.tv_feels, data.optString("feels"))
         views.setTextViewText(R.id.tv_hilo, data.optString("hilo"))
 

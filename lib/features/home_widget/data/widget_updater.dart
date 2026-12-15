@@ -18,6 +18,19 @@ class WidgetUpdater {
     }
   }
 
+  /// Hiện trạng thái tạm ("Đang cập nhật…") trên widget mà không đổi số liệu.
+  /// Lần [push] kế tiếp sẽ xoá trạng thái này.
+  static Future<void> setStatus(String text) async {
+    final raw = await HomeWidget.getWidgetData<String>('payload');
+    if (raw == null) return;
+    final map = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    map['busy'] = text;
+    await HomeWidget.saveWidgetData<String>('payload', jsonEncode(map));
+    for (final name in AppConstants.widgetProviders) {
+      await HomeWidget.updateWidget(androidName: name);
+    }
+  }
+
   Map<String, Object> _payload(Weather w) {
     final c = w.current;
     final today = w.today;

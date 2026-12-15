@@ -9,6 +9,11 @@
 <TextView android:id="@+id/tv_temp_f" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:text="--°F" android:textColor="#D9FFFFFF" android:textSize="16sp" android:layout_marginStart="6dp" />
 </LinearLayout>
 <TextView android:id="@+id/tv_desc" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:text="Mở ứng dụng để tải" android:textColor="#FFFFFFFF" android:textSize="12sp" />
-<TextView android:id="@+id/tv_hi" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:text="" android:textColor="#D9FFFFFF" android:textSize="11sp" android:layout_marginTop="4dp" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom" android:layout_marginTop="4dp">
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" >
+<TextView android:id="@+id/tv_hi" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:text="" android:textColor="#D9FFFFFF" android:textSize="11sp" />
 <TextView android:id="@+id/tv_lo" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:text="" android:textColor="#D9FFFFFF" android:textSize="11sp" />
+</LinearLayout>
+<ImageView android:id="@+id/btn_refresh" android:layout_width="28dp" android:layout_height="28dp" android:padding="6dp" android:src="@drawable/ic_w_refresh" android:contentDescription="Cập nhật" android:layout_marginEnd="-6dp" android:layout_marginBottom="-6dp" />
+</LinearLayout>
 </LinearLayout>
