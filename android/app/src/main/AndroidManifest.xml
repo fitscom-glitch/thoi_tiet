@@ -64,10 +64,18 @@
                 android:resource="@xml/weather_widget_large_info" />
         </receiver>
 
-        <!-- Nút cập nhật trên widget (home_widget >= 0.8.1) -->
+        <!-- Nút cập nhật trên widget (home_widget 0.7.x cần cả receiver và service) -->
         <receiver
             android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
-            android:exported="false" />
+            android:exported="true">
+            <intent-filter>
+                <action android:name="es.antonborri.home_widget.action.BACKGROUND" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name="es.antonborri.home_widget.HomeWidgetBackgroundService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <meta-data
             android:name="flutterEmbedding"
