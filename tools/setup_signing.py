@@ -8,11 +8,16 @@ import sys
 
 APP = pathlib.Path(__file__).resolve().parent.parent / "android" / "app"
 
-KTS_LOAD = '''val keystoreProperties = java.util.Properties()
+# Trong .kts, `java` trỏ tới extension của Gradle nên phải import ở đầu file.
+KTS_IMPORTS = '''import java.io.FileInputStream
+import java.util.Properties
+
+'''
+KTS_LOAD = '''val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 val hasReleaseKey = keystorePropertiesFile.exists()
 if (hasReleaseKey) {
-    keystoreProperties.load(java.io.FileInputStream(keystorePropertiesFile))
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
 '''
@@ -58,7 +63,7 @@ def fail(msg):
     sys.exit(1)
 
 
-def patch(path, load, signing, use):
+def patch(path, load, signing, use, imports=""):
     s = path.read_text(encoding="utf-8")
     if "hasReleaseKey" in s:
         print(f"{path.name}: đã được vá trước đó")
@@ -75,13 +80,13 @@ def patch(path, load, signing, use):
     s, n = pattern.subn(lambda _: use, s)
     if n == 0:
         fail(f"không thấy dòng signingConfig debug trong {path.name}")
-    path.write_text(s, encoding="utf-8")
+    path.write_text(imports + s, encoding="utf-8")
     print(f"{path.name}: đã vá ký release")
 
 
 kts, groovy = APP / "build.gradle.kts", APP / "build.gradle"
 if kts.exists():
-    patch(kts, KTS_LOAD, KTS_SIGNING, KTS_USE)
+    patch(kts, KTS_LOAD, KTS_SIGNING, KTS_USE, KTS_IMPORTS)
 elif groovy.exists():
     patch(groovy, GROOVY_LOAD, GROOVY_SIGNING, GROOVY_USE)
 else:
