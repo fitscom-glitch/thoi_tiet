@@ -1,0 +1,80 @@
+name: Android Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Repo chỉ chứa phần tuỳ biến của android/. Các file Gradle/wrapper được sinh
+      # tự động nếu chưa có, không ghi đè file sẵn có.
+      - name: Generate Android platform files if missing
+        run: |
+          if [ ! -f android/gradlew ]; then
+            flutter create --platforms=android --project-name weather_app --org com.example /tmp/gen
+            cp -rn /tmp/gen/android/. android/ || true
+          fi
+
+      # Vá build.gradle để ký release bằng android/key.properties (idempotent).
+      - name: Patch Gradle for release signing
+        run: python3 tools/setup_signing.py
+
+      # Khoá ký cố định lấy từ GitHub Secrets => mọi bản build cùng chữ ký,
+      # cài đè lên bản cũ được mà không cần gỡ.
+      - name: Configure release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+              echo "::warning::Không có secrets (PR) - build bằng khoá debug, KHÔNG dùng để cài đè."
+              exit 0
+            fi
+            echo "::error::Thiếu secret KEYSTORE_BASE64. Chạy tools/generate_keystore.sh và thêm 4 secrets."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=%s\n' \
+            "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" \
+            "$GITHUB_WORKSPACE/android/app/release.jks" > android/key.properties
+
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+
+      # build-number tăng dần theo mỗi lần chạy: Android chỉ cho cài đè bản có versionCode cao hơn.
+      - name: Build release APK
+        run: flutter build apk --release --split-per-abi --build-number=${{ github.run_number }}
+
+      - name: Show signing certificate
+        continue-on-error: true
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for f in build/app/outputs/flutter-apk/*-release.apk; do
+            echo "== $f"
+            "$APKSIGNER" verify --print-certs "$f" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weather-apk
+          path: build/app/outputs/flutter-apk/*-release.apk
